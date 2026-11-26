@@ -1,13 +1,11 @@
 #!/usr/bin/env node
 // Prepares ./dist-ui, the folder Tauri embeds as the web frontend:
-//  - copies src/* EXCEPT src/main (that is backend code, shipped separately as the "backend" resource)
-//  - generates tauri-bridge.js (window.inexAPI on top of Tauri) from preload.js
-//  - adds the update card script
-//  - injects both <script> tags into the COPY of index.html (src/index.html itself stays untouched)
+//  - copies src/* into dist-ui/
+//  - copies tauri-bridge.js and updater-ui.js from scripts/assets/
+//  - injects both <script> tags into dist-ui/index.html
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 const src = path.join(root, 'src');
@@ -16,11 +14,10 @@ const dst = path.join(root, 'dist-ui');
 fs.rmSync(dst, { recursive: true, force: true });
 fs.mkdirSync(dst, { recursive: true });
 for (const name of fs.readdirSync(src)) {
-  if (name === 'main') continue;
   fs.cpSync(path.join(src, name), path.join(dst, name), { recursive: true });
 }
 
-execFileSync(process.execPath, [path.join(__dirname, 'gen-bridge.js')], { stdio: 'inherit' });
+fs.copyFileSync(path.join(__dirname, 'assets', 'tauri-bridge.js'), path.join(dst, 'tauri-bridge.js'));
 fs.copyFileSync(path.join(__dirname, 'assets', 'updater-ui.js'), path.join(dst, 'updater-ui.js'));
 
 const htmlPath = path.join(dst, 'index.html');

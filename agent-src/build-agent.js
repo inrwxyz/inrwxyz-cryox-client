@@ -1,5 +1,5 @@
-// Usage (project root theke):  node agent-src/build-agent.js
-// JDK thakle seta use kore, na thakle Temurin JDK 21 nijei download kore (ekbar, ~200MB).
+// Usage (from project root):  node agent-src/build-agent.js
+// Uses an installed JDK if found, or downloads Temurin JDK 21 once (~200MB).
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -48,7 +48,7 @@ function findJavac() {
 }
 
 
-// ---- jar-ta Node diye-i banai (JDK-r `jar` tool lagbe na) ----
+// ---- Build the .jar directly in Node (no JDK `jar` tool required) ----
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
@@ -105,7 +105,7 @@ async function downloadJdk() {
   const osName = isWin ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
   const arch = process.arch === 'arm64' ? 'aarch64' : 'x64';
   const url = `https://api.adoptium.net/v3/binary/latest/21/ga/${osName}/${arch}/jdk/hotspot/normal/eclipse`;
-  console.log('JDK paoa jayni. Temurin JDK 21 download hocche (ekbar-i, ~200MB)...');
+  console.log('JDK not found. Downloading Temurin JDK 21 (one-time, ~200MB)...');
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) throw new Error(`Download failed: HTTP ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
@@ -126,7 +126,7 @@ async function main() {
     await downloadJdk();
     javac = findJavac();
   }
-  if (!javac) throw new Error('javac paoa jay ni. JDK 17+ install koro (adoptium.net) ba JAVA_HOME set koro.');
+  if (!javac) throw new Error('javac not found. Install JDK 17+ (adoptium.net) or set JAVA_HOME.');
   console.log('javac:', javac);
 
   const out = path.join(here, 'out');
@@ -134,7 +134,7 @@ async function main() {
   fs.mkdirSync(out, { recursive: true });
 
   const r = spawnSync(javac, ['--release', '8', '-encoding', 'UTF-8', '-d', out, path.join(here, 'inex', 'InexSkinAgent.java')], { stdio: 'inherit' });
-  if (r.status !== 0) throw new Error('javac compile failed (upore error ta dekho)');
+  if (r.status !== 0) throw new Error('javac compile failed (see error output above)');
 
   const jarOut = path.join(here, 'inex-cosmetics-agent.jar');
   writeJar(out, path.join(here, 'manifest.txt'), jarOut);
@@ -142,7 +142,6 @@ async function main() {
 
   // Copy to all runtime & resource folders
   const copies = [
-    path.join(here, '..', 'src', 'main', 'agent', 'inex-cosmetics-agent.jar'),
     path.join(here, '..', 'src', 'default-mods', 'inex-cosmetics-agent.jar'),
     path.join(here, '..', 'dist-ui', 'default-mods', 'inex-cosmetics-agent.jar'),
     path.join(here, '..', 'src-tauri', 'resources', 'inex-cosmetics-agent.jar'),

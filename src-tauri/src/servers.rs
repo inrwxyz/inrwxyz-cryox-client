@@ -2127,6 +2127,18 @@ pub fn remove_server_addon(
     }))
 }
 
+fn detect_lan_ip() -> Option<String> {
+    let sock = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    if sock.connect("1.1.1.1:80").is_err() && sock.connect("8.8.8.8:80").is_err() {
+        return None;
+    }
+    let ip = sock.local_addr().ok()?.ip();
+    if ip.is_loopback() || ip.is_unspecified() {
+        return None;
+    }
+    Some(ip.to_string())
+}
+
 pub fn get_server_network(game_data_dir: &str, id: &str) -> serde_json::Value {
     let meta = read_meta(game_data_dir, id);
     let runtimes = get_server_runtimes().lock().unwrap();
@@ -2135,6 +2147,7 @@ pub fn get_server_network(game_data_dir: &str, id: &str) -> serde_json::Value {
     let java_tunnel = meta.as_ref().map(|m| m.java_tunnel.clone()).unwrap_or_else(|| "bore".to_string());
     let playit_enabled = meta.as_ref().map(|m| m.playit).unwrap_or(true);
     let bedrock = detect_bedrock(game_data_dir, id);
+    let lan_ip = detect_lan_ip();
     let config_rel: Option<&str> = {
         let loader = meta.as_ref().map(|m| m.loader.clone()).unwrap_or_default();
         let cfg = geyser_config_path(&get_server_dir(game_data_dir, id), &loader);
@@ -2147,6 +2160,7 @@ pub fn get_server_network(game_data_dir: &str, id: &str) -> serde_json::Value {
 
     serde_json::json!({
         "port": port,
+        "lanIp": lan_ip,
         "playit": playit_enabled,
         "javaTunnel": java_tunnel,
         "tunnelStatus": if is_running { "online" } else { "offline" },

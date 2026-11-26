@@ -238,7 +238,7 @@ public class InexSkinAgent {
             if (m.getName().equals("register") && p.length == 2
                     && p[0] == identCls && p[1].isAssignableFrom(tex.getClass())) reg = m;
         }
-        if (reg == null) throw new IllegalStateException("TextureManager.register nai");
+        if (reg == null) throw new IllegalStateException("TextureManager.register not found");
         reg.invoke(tm, id, tex);
 
         Object newSkin = rebuildSkin(original, id, e.model);
@@ -260,7 +260,7 @@ public class InexSkinAgent {
                 return c.newInstance(new Supplier<String>() { public String get() { return "inex_skin"; } }, img);
             }
         }
-        throw new IllegalStateException("DynamicTexture constructor match hoyni");
+        throw new IllegalStateException("DynamicTexture constructor did not match");
     }
 
     static Object makeId(String ns, String path) throws Exception {
@@ -281,18 +281,18 @@ public class InexSkinAgent {
                 return c.newInstance(ns, path);
             }
         }
-        throw new IllegalStateException("Identifier banano gelo na");
+        throw new IllegalStateException("Could not construct Identifier");
     }
 
     static Object rebuildSkin(Object orig, Object id, String model) throws Exception {
         Class<?> sc = orig.getClass();
         Object[] comps = (Object[]) Class.class.getMethod("getRecordComponents").invoke(sc);
-        if (comps == null) throw new IllegalStateException("PlayerSkin record noy");
+        if (comps == null) throw new IllegalStateException("PlayerSkin is not a record");
         Constructor<?> ctor = null;
         for (Constructor<?> c : sc.getDeclaredConstructors()) {
             if (c.getParameterTypes().length == comps.length) ctor = c;
         }
-        if (ctor == null) throw new IllegalStateException("PlayerSkin canonical constructor nai");
+        if (ctor == null) throw new IllegalStateException("PlayerSkin canonical constructor not found");
         ctor.setAccessible(true);
         Class<?>[] types = ctor.getParameterTypes();
         Object[] args = new Object[comps.length];

@@ -2,7 +2,7 @@
   "name": "inex-client",
   "version": "1.1.0",
   "private": true,
-  "description": "CRYOX CLIENT — Premium Black & Crimson Windows Minecraft Launcher with Profile Management & Modrinth Content Browser",
+  "description": "CRYOX CLIENT — Native Rust Windows Minecraft Launcher with Horizon Engine, Modrinth Browser & Server Hosting",
   "author": "Cryox Studios",
   "license": "MIT",
   "scripts": {
@@ -10,7 +10,7 @@
     "build": "tauri build",
     "tauri": "tauri",
     "prepare-app": "node scripts/prepare.js",
-    "test": "node test/test-backend.js",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
     "embed-logo": "node scripts/embed-logo.js",
     "clean": "cargo clean --manifest-path src-tauri/Cargo.toml"
   },

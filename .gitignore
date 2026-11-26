@@ -27,11 +27,10 @@ playit.toml
 # Tauri / Rust (generated)
 src-tauri/target/
 src-tauri/gen/
-src-tauri/backend/
-src-tauri/binaries/
 
-# Java agent build output (the used copy is src/main/agent/)
+# Java agent build output (canonical jar is src-tauri/resources/inex-cosmetics-agent.jar)
 agent-src/out/
+agent-src/.jdk/
 agent-src/*.jar
 
 # Editor / OS / AI tools

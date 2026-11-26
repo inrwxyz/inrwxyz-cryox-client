@@ -1400,19 +1400,23 @@
     }
 
     const provBtn = (key, title, sub, active) => `
-      <button type="button" class="srv-prov" data-prov="${key}" style="flex:1; min-width:210px; text-align:left; display:flex; flex-direction:column; gap:3px; padding:11px 13px; border-radius:11px; cursor:pointer; color:inherit; font:inherit; background:${active ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)'}; border:1px solid ${active ? 'rgba(255,255,255,0.30)' : 'var(--border-subtle)'};">
-        <span style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:#fff;">
-          <span style="width:9px; height:9px; border-radius:50%; background:${active ? '#fff' : 'transparent'}; border:2px solid ${active ? '#fff' : 'var(--text-secondary)'};"></span>${esc(title)}
+      <button type="button" class="srv-prov" data-prov="${key}" style="flex:1; min-width:210px; text-align:left; display:flex; flex-direction:column; gap:3px; padding:11px 13px; border-radius:11px; cursor:pointer; color:inherit; font:inherit; background:${active ? 'rgb(var(--ink) / 0.09)' : 'rgb(var(--ink) / 0.03)'}; border:1px solid ${active ? 'var(--crimson-500)' : 'var(--border-subtle)'};">
+        <span style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--text-primary);">
+          <span style="width:9px; height:9px; border-radius:50%; background:${active ? 'var(--crimson-500)' : 'transparent'}; border:2px solid ${active ? 'var(--crimson-500)' : 'var(--text-secondary)'};"></span>${esc(title)}
         </span>
         <span style="font-size:11.5px; color:var(--text-secondary); line-height:1.4;">${esc(sub)}</span>
       </button>`;
+
+    const localPort = net.port || srv.port || 25565;
+    const localHostAddr = `127.0.0.1:${localPort}`;
+    const lanHostAddr = net.lanIp ? `${net.lanIp}:${localPort}` : null;
 
     box.innerHTML = `
       <div class="srv-net">
         <div class="srv-net-card" style="gap:14px; padding:18px 20px;">
           <div class="srv-net-title">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <div class="settings-group-label" style="margin:0; font-size:12px; color:#fff;">PUBLIC TUNNEL</div>
+              <div class="settings-group-label" style="margin:0; font-size:12px; color:var(--text-primary);">PUBLIC TUNNEL</div>
               ${statusBadge}
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
@@ -1422,8 +1426,8 @@
           </div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            ${provBtn('playit', 'Playit.gg', 'Java + Bedrock. Link a free Playit account for a permanent address.', !useBore)}
-            ${provBtn('bore', 'bore.pub', 'Java only. No account, no download. Keeps the same port while it is free.', useBore)}
+            ${provBtn('playit', 'Playit.gg (or Guest Fallback)', 'Java + Bedrock. Link a free Playit account for a permanent IP, or leave unlinked for an auto temporary tunnel.', !useBore)}
+            ${provBtn('bore', 'bore.pub', 'Java only. No account or download needed. Temporary port (tries to keep the last port if free).', useBore)}
           </div>
 
           ${statusNoticeHtml}
@@ -1435,8 +1439,8 @@
             : bed.geyser
               ? (pubBed
                   ? addrRow('Bedrock Edition IP', pubBed.host) + addrRow('Bedrock UDP Port', String(pubBed.port))
-                  : (useBore && !pl.linked ? addrRow('Bedrock Edition IP', 'Needs Playit — switch provider above or link an account') : ''))
-              : `<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle);">
+                  : (useBore || !pl.linked ? addrRow('Bedrock Edition IP', 'Needs a linked Playit.gg account (Click Link Playit account below)') : ''))
+              : `<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:10px; background:rgb(var(--ink) / 0.04); border:1px solid var(--border-subtle);">
                   <span style="font-size:12px; color:var(--text-secondary);">Want Bedrock (Mobile / Console / Windows) players to join?</span>
                   <button type="button" class="btn btn-sm btn-crimson" id="srvAddBedrock" ${S.installing ? 'disabled' : ''}>
                     ${ico('download')}${S.installing ? 'Installing GeyserMC...' : '+ Enable Bedrock Support'}
@@ -1444,7 +1448,7 @@
                 </div>`
           }
 
-          <div class="srv-net-btns" style="padding-top:4px; border-top:1px solid rgba(255,255,255,0.07);">
+          <div class="srv-net-btns" style="padding-top:8px; border-top:1px solid var(--border-subtle);">
             <button type="button" class="btn btn-sm btn-crimson" id="srvConnectPlayitBtn">
               ${ico('refresh')}${pubJava ? `Refresh ${provName}` : `Connect ${provName}`}
             </button>
@@ -1467,11 +1471,25 @@
             }
           </div>
         </div>
+
+        <div class="srv-net-card" style="gap:12px; padding:16px 20px;">
+          <div class="srv-net-title">
+            <div class="settings-group-label" style="margin:0; font-size:12px; color:var(--text-primary);">DIRECT LAN / RADMIN VPN &amp; TUNNEL GUIDE</div>
+            <small>Port ${esc(localPort)}</small>
+          </div>
+          ${addrRow('Join from this PC', localHostAddr)}
+          ${lanHostAddr ? addrRow('Same Wi-Fi / LAN IP', lanHostAddr) : ''}
+          <div class="srv-net-note" style="font-size:12px; line-height:1.55;">
+            <div><strong>0-Lag Friends (Radmin VPN):</strong> Have friends join your Radmin VPN network and enter your Radmin IP with port <code>:${esc(localPort)}</code> (e.g. <code>26.x.x.x:${esc(localPort)}</code>) — zero relay ping, no Playit account needed.</div>
+            <div><strong>Permanent Public IP:</strong> Select <strong>Playit.gg</strong> above and click <em>Link Playit account</em> once to keep a static <code>*.joinmc.link</code> address.</div>
+            <div><strong>Quick Session (No Account):</strong> <strong>bore.pub</strong> or unlinked <strong>Playit.gg</strong> (auto Pinggy/Serveo fallback) creates an instant temporary IP that changes on restart.</div>
+          </div>
+        </div>
       </div>`;
 
     box.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
       const val = b.getAttribute('data-copy');
-      if (!val || val.startsWith('Not connected') || val.startsWith('Waiting')) {
+      if (!val || val.startsWith('Not connected') || val.startsWith('Waiting') || val.startsWith('Tunnel is OFF') || val.startsWith('Needs a linked')) {
         toast('Connect the tunnel first.', 'warning');
         return;
       }

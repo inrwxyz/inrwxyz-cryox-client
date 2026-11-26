@@ -1,6 +1,6 @@
 # CRYOX CLIENT 🎮
 
-> A Black & Crimson **100% Native Rust** Windows Minecraft launcher with isolated profiles, a built-in Modrinth browser & auto-updater, a one-click **server hosting panel**, and **server-less P2P remote access**. Built with **Tauri v2** and **Rust**.
+> A **100% Native Rust** Windows Minecraft launcher with **Light, Dark & Matrix** themes, isolated profiles, **Project Horizon** pure-Rust engine support, a built-in Modrinth browser & auto-updater, one-click **server hosting & public tunnels**, and **server-less P2P remote access**. Built with **Tauri v2** and **Rust**.
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows)
 ![Framework](https://img.shields.io/badge/Framework-Tauri%20v2-FFC131?style=flat-square&logo=tauri)
@@ -25,6 +25,10 @@
 - **Accounts & Skin Studio**: Microsoft OAuth sign-in with automatic token renewal before launch, offline accounts, and local skin sync via `inex-cosmetics-agent.jar`.
 - **Discord Rich Presence**: Native Windows named-pipe integration (`\\.\pipe\discord-ipc-*`) broadcasting active profile, game state, and hosted server tunnel info.
 
+### ⚡ Horizon Native Rust Engine (Experimental)
+- **Zero-JVM Minecraft**: Launch compatible versions through **Project Horizon** (`wgpu` / Rust rendering pipeline via `horizon.rs`) with DX12, Vulkan, or OpenGL backend selection.
+- **Isolated Rust Profiles**: Separate `rust_engine/instances/<profile_id>` directories, shared Minecraft assets (`--resources`), offline account session support, and Discord Rich Presence hooks.
+
 ### 📦 Modrinth Content Browser & Watcher
 - Search and install **Mods**, **Modpacks** (`.mrpack` with overrides, dependencies, and automatic profile loader/version setup), **Resource Packs**, **Shaders**, and **Data Packs**.
 - **Fabric Performance Pack**: Optional bundle (Sodium, Lithium, Krypton, FerriteCore, ImmediatelyFast) with automatic retry on launch.
@@ -35,7 +39,7 @@ Create and manage Minecraft servers directly from the **Server** tab:
 - **Server Software**: **Vanilla**, **Paper** (v3 Fill API), **Purpur**, and **Fabric**.
 - **Full Management UI**: **Console**, **Players**, **Plugins & Mods**, **Files & Editor**, **Network**, and **Properties** tabs with live CPU/RAM/uptime telemetry.
 - **Bedrock Crossplay**: One-click **Geyser** setup so Bedrock players can join Java servers.
-- **Public Tunnels (No Port Forwarding)**: Built-in **bore.pub** native tunnel, SSH tunnels (Pinggy / Serveo), and **Playit.gg** (account linking & temporary guest tunnels).
+- **Public Tunnels & Direct Play**: Built-in **bore.pub** native tunnel, SSH fallback tunnels (Pinggy / Serveo), **Playit.gg** (account linking for permanent `*.joinmc.link` domains + Bedrock UDP), and 1-click Localhost / LAN IP copy with a Radmin VPN guide for low-lag direct play.
 
 ### 🔑 Server Access by Code (Server-less P2P)
 Grant a friend temporary control of **one** of your servers over WebRTC DataChannel:
@@ -48,9 +52,9 @@ Grant a friend temporary control of **one** of your servers over WebRTC DataChan
 - Codes are **single-use** and expire after **15 minutes** (one active peer at a time).
 - Restricted strictly to the chosen server (server creation, deletion, and tunnel management are blocked on the host side).
 
-### ⚙️ Settings & Updates
-- System RAM detection, concurrent download limits, window dimensions/fullscreen, launcher close behavior, glass blur intensity, and custom data directories.
-- Built-in GitHub Releases updater support (`src-tauri/tauri.conf.json`).
+### ⚙️ Settings & Themes
+- **UI Themes & Wallpapers**: Instant switching between **Light** (default) and **Dark** themes, plus **Matrix** style (pill/default corners, Solid/Glassy highlights, custom accent swatches) and custom Play/Server frame wallpapers.
+- **Runtime & Updater**: System RAM detection, concurrent download limits, window dimensions/fullscreen, launcher close behavior, glass blur intensity, custom data directories, and GitHub release checking (`src-tauri/tauri.conf.json`).
 
 ---
 
@@ -70,10 +74,9 @@ Grant a friend temporary control of **one** of your servers over WebRTC DataChan
 
 ```text
 src/                 Frontend UI (HTML, CSS, JS)
-src-tauri/           Native Rust backend, Tauri v2 config, capabilities, and icons
-scripts/             UI build & bridge generation scripts (prepare.js, build-ui.js, gen-bridge.js)
+src-tauri/           Native Rust backend, Rust integration tests, Tauri v2 config & icons
+scripts/             UI build & resource preparation scripts (prepare.js, build-ui.js)
 agent-src/           Java skin/cosmetics agent source
-test/                Verification scripts
 bump-version.js      Version sync helper across package.json, Cargo.toml, and Cargo.lock
 .github/workflows/   Automated Windows release pipeline
 ```

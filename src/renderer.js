@@ -2200,14 +2200,15 @@
         if (actionArea) actionArea.style.display = 'none';
       }
 
+      const currentVer = ((document.querySelector('.version-tag')?.textContent || '').replace(/^v/i, '').trim()) || '1.1.0';
       try {
         const resp = await fetch('https://api.github.com/repos/inrwxyz/inrwxyz-cryox-client/releases/latest', {
           headers: { 'Accept': 'application/vnd.github.v3+json' }
         });
         if (!resp.ok) {
           if (resp.status === 404) {
-            if (statusMsg) statusMsg.innerHTML = '<span style="color:var(--success); font-weight:800;">✓ CRYOX CLIENT is up to date (v1.0.1)</span>';
-            if (subtitle) subtitle.textContent = 'CRYOX CLIENT v1.0.1 is the latest release';
+            if (statusMsg) statusMsg.innerHTML = `<span style="color:var(--success); font-weight:800;">✓ CRYOX CLIENT is up to date (v${esc(currentVer)})</span>`;
+            if (subtitle) subtitle.textContent = `CRYOX CLIENT v${currentVer} is the latest release`;
             if (manual) showToast('CRYOX CLIENT is up to date!', 'success');
             return;
           }
@@ -2215,7 +2216,6 @@
         }
         const data = await resp.json();
         const remoteTag = (data.tag_name || '').replace(/^v/, '').trim();
-        const currentVer = '1.0.1';
 
         const isNewer = compareSemVer(remoteTag, currentVer) > 0;
         if (isNewer) {
@@ -2232,13 +2232,13 @@
           if (subtitle) subtitle.textContent = `Update available: v${remoteTag}`;
           showToast(`CRYOX CLIENT v${remoteTag} is available!`, 'info');
         } else {
-          if (statusMsg) statusMsg.innerHTML = '<span style="color:var(--success); font-weight:800;">✓ CRYOX CLIENT is up to date (v1.0.1)</span>';
-          if (subtitle) subtitle.textContent = 'CRYOX CLIENT v1.0.1 is the latest release';
+          if (statusMsg) statusMsg.innerHTML = `<span style="color:var(--success); font-weight:800;">✓ CRYOX CLIENT is up to date (v${esc(currentVer)})</span>`;
+          if (subtitle) subtitle.textContent = `CRYOX CLIENT v${currentVer} is the latest release`;
           if (manual) showToast('CRYOX CLIENT is up to date!', 'success');
         }
       } catch (err) {
-        if (statusMsg) statusMsg.innerHTML = '<span style="color:var(--success); font-weight:800;">✓ CRYOX CLIENT is up to date (v1.0.1)</span>';
-        if (manual) showToast('CRYOX CLIENT is up to date!', 'info');
+        if (statusMsg) statusMsg.innerHTML = `<span style="color:var(--text-secondary); font-weight:700;">Could not check GitHub releases (v${esc(currentVer)} installed)</span>`;
+        if (manual) showToast('Could not reach GitHub releases.', 'warning');
       } finally {
         if (checkBtn) {
           checkBtn.disabled = false;

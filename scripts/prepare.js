@@ -10,19 +10,20 @@ const run = f => execFileSync(process.execPath, [path.join(__dirname, f)], { std
 
 run('build-ui.js');
 
-// Ensure cosmetics agent jar is in place for Tauri resources
-const agentSrc = path.join(root, 'src', 'main', 'agent', 'inex-cosmetics-agent.jar');
-const agentDst = path.join(root, 'src-tauri', 'resources', 'inex-cosmetics-agent.jar');
+// Sync cosmetics agent jar from canonical src-tauri/resources/ copy
+const agentSrc = path.join(root, 'src-tauri', 'resources', 'inex-cosmetics-agent.jar');
 if (fs.existsSync(agentSrc)) {
-  fs.mkdirSync(path.dirname(agentDst), { recursive: true });
-  fs.copyFileSync(agentSrc, agentDst);
-  fs.copyFileSync(agentSrc, path.join(root, 'src', 'default-mods', 'inex-cosmetics-agent.jar'));
-  fs.copyFileSync(agentSrc, path.join(root, 'dist-ui', 'default-mods', 'inex-cosmetics-agent.jar'));
+  for (const dst of [
+    path.join(root, 'src', 'default-mods', 'inex-cosmetics-agent.jar'),
+    path.join(root, 'dist-ui', 'default-mods', 'inex-cosmetics-agent.jar'),
+  ]) {
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(agentSrc, dst);
+  }
 }
 
-console.log('prepare: 100% Native Rust build prepared (no Node sidecar needed)');
+console.log('prepare: 100% Native Rust build prepared');
 
-// App icons for the exe / installer / window, generated once from the launcher logo.
 if (!fs.existsSync(path.join(root, 'src-tauri', 'icons', 'icon.ico'))) {
   console.log('prepare: generating Tauri icons from src/inex-logo.png');
   execSync('npx --no-install tauri icon src/inex-logo.png', { stdio: 'inherit', cwd: root });
