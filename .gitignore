@@ -47,3 +47,6 @@ Thumbs.db
 *.part
 *.tmp
 apply-*.js
+
+# Local agent instructions (never push to public GitHub)
+AGENTS.md
